@@ -54,7 +54,8 @@ class ArgosView
   end
 
   def display_repository(repository:)
-    insert_line(body: repository.name, level: 0, icon: status_icon(status: repository.status), options: { size: 13, href: repository.url })
+    insert_line(body: repository.name, level: 0, icon: status_icon(status: repository.status), options: { size: 13 })
+    insert_line(body: "Open repository on GitHub", level: 1, icon: '🔗', options: { href: repository.url })
     repository.status_details.each do |detail|
       insert_line(body: detail['description'], level: 1, icon: status_icon(status: detail['state']), options: { href: detail['target_url'] })
       insert_line(body: time_since(updated_at: detail['created_at']), level: 1)
@@ -73,13 +74,15 @@ class ArgosView
   def display_prs(prs_data:, title:, icon: '👍', to_review: false)
     insert_line(body: "#{prs_data.count} #{title.gsub("\n", ' ')}", level: 0, icon: icon)
     prs_data.each do |pr|
-      insert_line(body: format_pr(pull_request: pr), level: 1, options: { href: pr.url })
-      insert_line(body: pr.head_ref_name, level: 2, icon: '🔗', options: { href: pr.url })
+      separator
+      # Put link directly in title with icon to make it clickable
+      insert_line(body: "#{format_pr(pull_request: pr)}", level: 1, icon: '🔗', options: { href: pr.url, size: 12 })
+      insert_line(body: "Branch: #{pr.head_ref_name}", level: 1, icon: '🌿', options: {})
       insert_reviews(pull_request: pr)
-      insert_line(body: status_text(pull_request: pr), level: 2, icon: status_icon(status: pr.status_check_rollup_state),
+      insert_line(body: status_text(pull_request: pr), level: 1, icon: status_icon(status: pr.status_check_rollup_state),
                   options: { color: status_color(pull_request: pr), href: pr.status_check_rollup })
-      insert_line(body: mergeable_text(pull_request: pr), level: 2, icon: status_icon(status: pr.mergeable), options: { color: mergeable_color(pull_request: pr) })
-      insert_line(body: time_since(updated_at: pr.updated_at), level: 2) if to_review
+      insert_line(body: mergeable_text(pull_request: pr), level: 1, icon: status_icon(status: pr.mergeable), options: { color: mergeable_color(pull_request: pr) })
+      insert_line(body: time_since(updated_at: pr.updated_at), level: 1, icon: '🕐') if to_review
     end
   end
 
@@ -93,10 +96,10 @@ class ArgosView
   end
 
   def insert_reviews(pull_request:)
-    insert_line(body: "no reviews yet", level: 2, icon: '🤷‍♀️') and return if pull_request.reviews.empty?
+    insert_line(body: "no reviews yet", level: 1, icon: '🤷‍♀️') and return if pull_request.reviews.empty?
 
     pull_request.reviews.group_by { |review| review.author }.each do |login, reviews|
-      insert_line(body: "#{reviews.last.state.downcase.capitalize.gsub('_', ' ')} by #{login}", level: 2, icon: review_icon(pr_review: reviews.last),
+      insert_line(body: "#{reviews.last.state.downcase.capitalize.gsub('_', ' ')} by #{login}", level: 1, icon: review_icon(pr_review: reviews.last),
                   options: { color: review_color(pr_review: reviews.last) })
     end
   end
