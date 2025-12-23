@@ -8,10 +8,12 @@ require_relative '../services/gh_service'
 class Repository
   attr_accessor :name, :pull_requests, :url, :status, :status_details, :default_branch, :local_path
 
-  def initialize(repository_data:)
+  def initialize(repository_data:, gh_path: nil, username: nil)
     @name = repository_data['name']
     @default_branch = repository_data['default_branch']
     @local_path = repository_data['local_path']
+    @gh_path = gh_path
+    @username = username
     @pull_requests = []
     @url = nil
     add_pull_requests
@@ -22,10 +24,10 @@ class Repository
   end
 
   def add_pull_requests
-    json_pull_requests = GhService.new(repo_name: @name).fetch_pull_requests
+    json_pull_requests = GhService.new(repo_name: @name, gh_path: @gh_path, username: @username).fetch_pull_requests
 
     json_pull_requests.each do |pr|
-      @pull_requests << PullRequest.new(pr_data: pr)
+      @pull_requests << PullRequest.new(pr_data: pr, username: @username)
     end
   end
 
@@ -42,15 +44,15 @@ class Repository
   end
 
   def my_branches
-    GhService.new(repo_name: @name).fetch_branches_not_open_prs
+    GhService.new(repo_name: @name, gh_path: @gh_path, username: @username).fetch_branches_not_open_prs
   end
 
   def review_requested?(review_requests)
-    review_requests.any? { |review_request| review_request.author == USERNAME }
+    review_requests.any? { |review_request| review_request.author == @username }
   end
 
   def current_status
-    status = GhService.new(repo_name: @name).fetch_status(branch: @default_branch)
+    status = GhService.new(repo_name: @name, gh_path: @gh_path, username: @username).fetch_status(branch: @default_branch)
 
     @status = status['state']
     @status_details = status['statuses']

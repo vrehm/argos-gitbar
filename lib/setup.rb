@@ -45,7 +45,7 @@ class Setup
   end
 
   def self.fetch_username
-    whoami = `#{GH_PATH} config get user -h github.com`
+    whoami = `#{gh_path} config get user -h github.com`
     whoami.strip
   end
 

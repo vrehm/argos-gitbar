@@ -42,7 +42,11 @@ menu_opened = ENV['ARGOS_MENU_OPEN'] == 'true'
 if IS_CONNECTED && menu_opened
   # Only fetch fresh data when menu is opened (expensive GitHub API calls)
   # Loading repositories data
-  repositories_controller = RepositoriesController.new(repositories_data: SETTINGS['repositories'])
+  repositories_controller = RepositoriesController.new(
+    repositories_data: SETTINGS['repositories'],
+    gh_path: GH_PATH,
+    username: USERNAME
+  )
   repositories = repositories_controller.fetch_repositories # will fetch repos using `gh`
 
   # Displaying the menu and repositories, full_view_array is preloaded from the json file.

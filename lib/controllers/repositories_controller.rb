@@ -7,13 +7,15 @@ class RepositoriesController
   # XDG Base Directory for Linux
   CONFIG_DIR = File.expand_path('~/.config/argos-gitbar')
 
-  def initialize(repositories_data:)
+  def initialize(repositories_data:, gh_path: nil, username: nil)
     @repositories_data = repositories_data || []
+    @gh_path = gh_path
+    @username = username
   end
 
   def fetch_repositories
     @repositories_data.map do |repository_data|
-      Repository.new(repository_data: repository_data)
+      Repository.new(repository_data: repository_data, gh_path: @gh_path, username: @username)
     end
   end
 

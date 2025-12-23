@@ -6,7 +6,8 @@ require_relative 'review'
 class PullRequest
   attr_accessor :title, :number, :url, :status_check_rollup, :status_check_rollup_state, :status_check_rollup_context, :author, :updated_at, :mergeable, :reviews, :review_requests, :head_ref_name
 
-  def initialize(pr_data:)
+  def initialize(pr_data:, username: nil)
+    @username = username
     @reviews = []
     @review_requests = []
     set_pr_with(pr_data: pr_data)
@@ -27,7 +28,7 @@ class PullRequest
   end
 
   def is_mine?
-    @author == USERNAME
+    @author == @username
   end
 
   def can_be_merged?

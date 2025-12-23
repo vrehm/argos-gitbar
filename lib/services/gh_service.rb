@@ -5,18 +5,20 @@ require 'json'
 # GHService
 # Service to interact with the GitHub API.
 class GhService
-  def initialize(repo_name:)
+  def initialize(repo_name:, gh_path: nil, username: nil)
     @repo_name = repo_name
+    @gh_path = gh_path || ENV['GH_PATH'] || 'gh'
+    @username = username || ENV['USERNAME']
   end
 
   def fetch_pull_requests
-    pull_requests = `#{GH_PATH} pr list --repo #{@repo_name} --state open --json title,number,url,reviews,reviewRequests,author,updatedAt,mergeable,statusCheckRollup,headRefName`
+    pull_requests = `#{@gh_path} pr list --repo #{@repo_name} --state open --json title,number,url,reviews,reviewRequests,author,updatedAt,mergeable,statusCheckRollup,headRefName`
 
     JSON.parse(pull_requests)
   end
 
   def fetch_status(branch:)
-    status = `#{GH_PATH} api repos/#{@repo_name}/commits/#{branch}/status`
+    status = `#{@gh_path} api repos/#{@repo_name}/commits/#{branch}/status`
 
     JSON.parse(status)
   end
@@ -24,13 +26,13 @@ class GhService
   def fetch_branches_not_open_prs
     owner, repo = @repo_name.split('/', 2)
 
-    output = `#{GH_PATH} api graphql -f owner=#{owner} -f repo=#{repo} -f query='#{graphql_query_for_last_branches_open}'`
+    output = `#{@gh_path} api graphql -f owner=#{owner} -f repo=#{repo} -f query='#{graphql_query_for_last_branches_open}'`
     data = JSON.parse(output)
 
     nodes = data.dig('data', 'repository', 'refs', 'nodes') || []
     nodes_with_dates = nodes.select do |node|
       target = node['target']
-      target && target['committedDate'] && target['author']['user']['login'] == USERNAME && target['associatedPullRequests']['totalCount'].zero?
+      target && target['committedDate'] && target['author']['user']['login'] == @username && target['associatedPullRequests']['totalCount'].zero?
     end
     nodes_with_dates.map { |node| node['name'] } | []
   end
