@@ -1,0 +1,29 @@
+# Ruby dependencies
+vendor/
+.bundle/
+*.gem
+Gemfile.lock
+
+# Generated cache files
+config/view.json
+config/settings.json
+
+# Test coverage
+coverage/
+
+# RSpec
+.rspec_status
+
+# IDE files
+.vscode/
+.idea/
+*.swp
+*.swo
+*~
+
+# OS files
+.DS_Store
+Thumbs.db
+
+# Logs
+*.log
